@@ -251,7 +251,7 @@ publish_loop=install(app,db,root,event)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=['localhost', '127.0.0.1', os.getenv('RENDER_EXTERNAL_HOSTNAME', 'localhost')])
 @app.middleware('http')
 async def protect(req:Request,call):
- if req.method!='GET' and req.headers.get('origin')!='http://'+req.headers['host']:return Response(status_code=403)
+ if req.method!='GET' and req.headers.get('origin') not in ('http://'+req.headers['host'], 'https://'+req.headers['host']):return Response(status_code=403)
  r=await call(req);r.headers['X-Frame-Options']='DENY';return r
 @app.get('/system')
 def system():
@@ -321,7 +321,7 @@ def action(key:uuid.UUID,action:str):
  event(key,action)
 @app.websocket('/live')
 async def live(ws:WebSocket):
- if ws.headers.get('origin')!='http://'+ws.headers['host']:return await ws.close()
+ if ws.headers.get('origin') not in ('http://'+ws.headers['host'], 'https://'+ws.headers['host']):return await ws.close()
  await ws.accept()
  try:
   while True:
