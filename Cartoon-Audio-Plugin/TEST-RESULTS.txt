@@ -1,0 +1,13 @@
+test_audio_and_video (test_audio.AudioTests.test_audio_and_video) ... ok
+test_fallback (test_audio.AudioTests.test_fallback) ... ok
+test_voice (test_audio.AudioTests.test_voice) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.910s
+
+OK
+
+Environment: Linux, Python 3.12, FFmpeg 7.1.
+Edge speech and offline speech were mocked using synthetic sine audio.
+Actual online Hindi voice quality, Windows GUI, and integration with the
+original Cartoon Studio React/FastAPI code were not tested in this environment.

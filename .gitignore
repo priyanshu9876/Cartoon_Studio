@@ -1,0 +1,4 @@
+.env
+.venv/
+projects/
+node_modules/

@@ -1,0 +1,33 @@
+V0.2 UPDATE: Read V0.2.md first. New Cast & voices studio has 22 original
+character images and stable voice presets. Select cast-local for an
+offline diagnostic test. Previous install and history are not overwritten.
+
+CARTOON STUDIO  |  WINDOWS
+
+1. Extract the full ZIP to a new folder. Stop the old server with Ctrl+C.
+   Python 3.11-3.13 x64, FFmpeg and FFprobe are required.
+2. Run Setup.bat once. The built frontend is included.
+3. Run Configure-API.bat. Choose 1 for Gemini or 2 for OpenAI.
+   Paste an authorized API key into the hidden prompt and press Enter.
+   Repeat for a second provider if needed. Only configured providers appear.
+   Alternatively copy .env.example to .env if you do not already have .env.
+   Model defaults can be changed via GEMINI_MODEL and OPENAI_MODEL.
+   Keys are stored in plaintext in .env. Never share the configured folder.
+4. Run Start.bat. Open the address printed in the terminal and keep it open.
+   Restart after changing keys. Keys are checked by the provider on first use.
+
+STORY > Choose provider and language. Start with 0.5 minutes and eSpeak.
+Enter an idea and click Generate story. Try a sample works without keys.
+SCENES > Select a shot, edit Dialogue, Hear voice, then Next.
+RENDER > Choose Draft for a first test. Test scene creates a short export.
+Use Render ... scenes for the complete episode.
+DOWNLOAD > Follow progress and click Download MP4 when ready.
+
+The selected service receives your topic, story instructions and generated
+text for continuity. One outline plus one request per part, with one retry
+for invalid story parts. API use can cost money, including scheduled stories.
+ChatGPT subscriptions do not include API credits. Check your provider's
+terms, permissions, quota and model availability. An older local schedule
+must be recreated with a configured provider. The optional publisher uses
+OpenAI if configured, otherwise Gemini, to generate metadata on request.
+Voice, animation and video encoding remain local. Keep this server private.

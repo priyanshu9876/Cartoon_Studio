@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Cartoon Studio · YouTube</title>
+<script async src="https://accounts.google.com/gsi/client"></script>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f6f5f1;color:#21203a;font:15px system-ui;max-width:1090px;padding:24px}header,section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #ddd;padding-bottom:20px}strong{font-size:19px}b{color:#7144dc}h1{font-size:clamp(32px,5vw,48px);letter-spacing:-2px;margin:32px 0 18px}h2{font-size:19px;margin:0 0 14px}main{display:grid;grid-template-columns: 2fr 3fr;gap:20px;align-items:start}article{background:white;border:1px solid #e4e2dc;border-radius:20px;padding:23px;min-width:0}label{display:block;font-weight:600;margin:16px 0}input,textarea,select,button{font:inherit;border-radius:10px;padding:11px}input,textarea,select{width:100%;margin-top:6px;border:1px solid #dcdbe5;background:#fcfcfe;font-weight:400}button{cursor:pointer;background:#25223a;color:white;border:0;font-weight:600;padding-inline:16px}button:disabled{opacity:.5}#ai{background:#ede6ff;color:#5e30be}#upload{background:#6a3dd9;width:100%}video{width:100%;border-radius:14px;background:#211e36;aspect-ratio:16/9}small,p{color:#595770;overflow-wrap:anywhere}footer{position:sticky;bottom:6px;background:#26233c;color:white;border-radius:12px;padding:14px;margin-top:18px}a{color:#c8baff}@media(max-width:740px){main{display:block}article{margin-bottom:14px}}
+body{max-width:1230px;background:#f4f5f9;color:#191b31}header{border:0}b{color:#6343dd}h1{font-size:34px;margin:0}article{border-color:#e1e3ed;box-shadow:0 5px 20px #22336006}button:hover{filter:brightness(1.14)}button{font-size:14px}button.light,nav button{background:#eeeafa;color:#5137ad}nav button.active,#upload{background:#6141d7;color:white}nav{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}section{justify-content:flex-start}header section{flex-wrap:wrap}input,select,textarea{min-width:0;background:white}textarea{resize:vertical;line-height:1.5}video,canvas{display:block;width:100%;border-radius:14px;background:#201e39}canvas{margin:14px 0}small{display:block;margin:6px 0}summary{cursor:pointer;font-weight:bold}details{border-top:1px solid #dddfea;padding:16px 0}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row label{margin:8px 0}input[type=checkbox]{width:auto;accent-color:#6141d7}footer{z-index:2}progress{width:100%;accent-color:#9574ff}#cards article{margin:12px 0;overflow-wrap:anywhere}#cards button{margin:4px}#watch{white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto}button:disabled{cursor:wait} [hidden]{display:none!important}@media(max-width:540px){body{padding:12px}article{padding:16px}.row{grid-template-columns:1fr}button{padding:10px}footer{font-size:13px}}
+</style>
+<header><strong><b>✦</b> AI Cartoon Studio</strong><section><span id="channel">No channel connected</span><button id="login">Sign in with Google</button><button hidden id="logout" class="light">Disconnect</button></section></header>
+<section style="justify-content:space-between"><h1>Video workspace</h1><a style="color:#6240d6" href="/">Episode studio</a><section><small id="saved"></small><button id="save">Save draft</button><button id="fresh" class="light">+ New video</button></section></section>
+<nav><button class="active">Upload</button><button>Thumbnail</button><button>Library</button><button>Channel</button></nav>
+<div id="library" hidden><article><h2>Saved drafts &amp; upload history</h2><section><button id="backup">Export library</button><label>Import JSON<input type="file" id="restore" accept=".json"></label></section><input type="search" id="search" placeholder="Search by title or file" aria-label="Search library"></article><div id="cards"></div></div>
+<article id="stats" hidden><h2>Channel overview</h2><button id="refresh">Refresh from YouTube</button><p id="numbers">Connect your channel to view statistics and recent videos.</p><div id="recent"></div><h2>Last 28 days · excluding latest 3 days</h2><label><input type="checkbox" id="money"> Include revenue if eligible (additional Google permission)</label><button id="reports">Authorize and load Analytics</button><pre style="white-space:pre-wrap" id="report"></pre></article>
+<main><article><h2><b>01</b>　Your cartoon</h2>
+<video controls id="preview" aria-label="Video preview"></video>
+<small id="info">Drop a video here or browse your files</small><label>Choose video<input type="file" id="file" accept="video/*"></label>
+<div id="notes"><label>Story or transcript<textarea id="story" rows="6" placeholder="Apni story yahan likho…"></textarea></label>
+<button id="ai">✦ Generate details</button><p>Generate details sends the story to OpenAI if configured, otherwise Gemini.</p><details><summary>Chapter markers</summary><p>Start at 0:00. Add at least 3 chapters, each 10 seconds or longer.</p><input id="marker" placeholder="Chapter name" aria-label="Chapter name"><button id="mark">+ Add at playhead</button><label>Chapters<textarea rows="5" id="chapters" placeholder="0:00 Intro"></textarea></label></details>
+<section><button id="copy" class="light">Copy details</button><button id="download" class="light">Export text</button></section>
+<h2 style="margin-top:24px">Watch page preview</h2><div id="watch"></div></div>
+</article><article id="art" hidden><h2>Thumbnail designer</h2>
+<section><button id="capture">Use current frame</button><button class="light" id="clearArt">Clear image</button></section>
+<label>Or choose an image<input type="file" id="image" accept="image/jpeg,image/png,image/webp"></label>
+<canvas id="canvas" width="1280" height="720"></canvas>
+<label>Headline<input id="headline" maxlength="60"></label>
+<div class="row"><label>Text size<input id="size" type="range" min="38" max="145" value="98"></label><label>Text position<select id="position"><option>Bottom</option><option>Center</option><option>Top</option></select></label><label>Text color<input type="color" id="ink" value="#ffffff" style="height:44px"></label><label>Shade<input type="range" id="shade" value="40"></label></div>
+<button id="jpeg">Download JPG</button><label><input type="checkbox" id="attach"> Set this thumbnail after upload</label><small>Requires custom thumbnail access. Images and video stay in memory until you change projects or reload.</small></article><article id="meta"><h2><b>02</b>　Video details</h2>
+<form id="details">
+<label>Title<input id="title" required maxlength="100"></label>
+<label>Description<textarea id="description" required rows="5"></textarea></label>
+<label>Hashtags<input id="hashtags" placeholder="#Animation #HindiCartoon"></label>
+<label>Tags<input id="tags" placeholder="Separate with commas"></label>
+<small id="limits"></small><div class="row"><label>Category<select id="category"><option value="1">Film &amp; Animation</option><option value="10">Music</option><option value="20">Gaming</option><option value="22">People &amp; Blogs</option><option value="23">Comedy</option><option value="24">Entertainment</option><option value="26">Howto &amp; Style</option><option value="27">Education</option><option value="28">Science &amp; Technology</option></select></label>
+<label>Language<select id="language"><option value="">Unspecified</option><option value="hi">Hindi</option><option value="en">English</option><option value="bn">Bengali</option><option value="mr">Marathi</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="pa">Punjabi</option></select></label></div>
+<label>Audience<select required id="kids"><option value="">Choose audience</option><option value="yes">Made for kids</option><option value="no">Not made for kids</option></select></label>
+<label>Realistic altered or synthetic content<select id="synthetic" required><option value="">Choose disclosure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+<label>Visibility<select id="visibility"><option>private</option><option>unlisted</option><option>public</option><option>scheduled</option></select></label><label hidden id="when">Publish at (local time)<input type="datetime-local" id="date"></label><label><input type="checkbox" id="notify" checked> Notify subscribers</label><small id="summary"></small>
+<button id="upload">Review & upload to YouTube</button></form></article></main>
+<footer role="status"><progress hidden id="meter" max="100"></progress><button hidden id="pause">Pause</button> <span id="message">Connect your YouTube channel to upload.</span></footer>
+<script src="/studio.js"></script>
+<script>
+const el=id=>document.getElementById(id), val=id=>el(id).value.trim(), say=s=>el('message').textContent=s
+let auth, url, client
+fetch('/config').then(r=>r.json()).then(c=>client=c.client)
+el('file').onchange=()=>{
+ resetMedia()
+ URL.revokeObjectURL(url)
+ const f=el('file').files[0]
+ reportFile(f)
+ if(f)el('preview').src=url=URL.createObjectURL(f)
+ else{el('preview').removeAttribute('src');el('preview').load()}
+}
+async function request(endpoint,options){
+ const r=await fetch(endpoint,options), j=await r.json()
+ if(!r.ok)throw Error(j.error?.message||j.error||'Request failed')
+ return j
+}
+async function channel(token){
+ const j=await request('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true',{headers:{Authorization:'Bearer '+token}})
+ if(j.items?.length!==1)throw Error('Select one YouTube channel through Google.')
+ const c=j.items[0]
+ return {token,id:c.id,name:c.snippet.title+' · '+(c.snippet.customUrl||c.id)}
+}
+el('login').onclick=()=>{
+ if(!client)return say('Set GOOGLE_CLIENT_ID and restart the server.')
+ if(!window.google?.accounts)return say('Google sign-in unavailable. Reload the page.')
+ disconnect()
+ el('channel').textContent='No channel connected'
+ google.accounts.oauth2.initTokenClient({client_id:client,scope:'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload',error_callback:()=>say('Sign-in cancelled or blocked.'),callback:async result=>{
+ try{
+ if(!result.access_token)throw Error('Google permission required.')
+ auth=await channel(result.access_token)
+ el('channel').textContent=auth.name
+ el('login').textContent='Switch channel'
+ el('logout').hidden=false
+ say('Connected · '+auth.id)
+ }catch(e){say(e.message)}
+ }}).requestAccessToken({prompt:'select_account consent'})
+}
+el('ai').onclick=async()=>{
+ if(!val('story'))return say('Add a story first.')
+ if(val('title')&&!confirm('Replace existing metadata?'))return
+ lock(true)
+ say('Writing details…')
+ try{
+ const d=await request('/draft',{method:'POST',body:val('story')})
+ for(const k of ['title','description','hashtags','tags'])el(k).value=d[k]
+ update()
+ say('Review the draft for accuracy.')
+ }catch(e){say(e.message)}finally{lock(false)}
+}
+el('details').onsubmit=async event=>{
+ event.preventDefault()
+ const f=el('file').files[0], a=auth
+ if(!a)return say('Connect Google first.')
+ if(!f?.size||!f.type.startsWith('video/'))return say('Choose a video file.')
+ const snippet={title:val('title'),description:fullDescription(),tags:val('tags').split(',').map(t=>t.trim()).filter(Boolean),categoryId:val('category')}
+ if(!snippet.title||snippet.title.length>100||!val('description')||/[<>]/.test(snippet.title+snippet.description)||new Blob([snippet.description]).size>5000||snippet.tags.map(t=>t.includes(' ')?'"'+t+'"':t).join(',').length>500)return say('Check title (100 characters), description (5000 bytes), tags (500 characters) and remove angle brackets.')
+ if(val('language'))snippet.defaultLanguage=val('language')
+ if(!validChapters())return say('Check chapter times, names and minimum length.')
+ const status={privacyStatus:val('visibility'),selfDeclaredMadeForKids:val('kids')==='yes',containsSyntheticMedia:val('synthetic')==='yes'}
+ if(status.privacyStatus==='scheduled'){
+ const t=new Date(val('date'))
+ if(!(t>Date.now()))return say('Select a future publish time.')
+ status.privacyStatus='private'
+ status.publishAt=t.toISOString()
+ }
+ if(list().some(row=>row.video&&row.file===f.name)&&!confirm('This filename was uploaded before. Continue?'))return
+ if(!confirm(['Upload '+f.name+' to '+a.name+'?',a.id,snippet.title,status.publishAt||status.privacyStatus,'Kids: '+val('kids')+' | Synthetic: '+val('synthetic'),'Thumbnail: '+el('attach').checked+' | Notify: '+el('notify').checked].join('\n')))return
+ lock(true)
+ try{
+ say('Verifying channel…')
+ if((await channel(a.token)).id!==a.id)throw Error('Channel changed. Reconnect Google.')
+ const j=await transfer(f,a,{snippet,status})
+ if(!j.id||j.snippet?.channelId!==a.id)throw Error('Unable to verify upload.')
+ let note=''
+ try{record(j,a)}catch{note='History could not be saved. '}
+ if(el('attach').checked){
+ try{await setThumb(j.id,a.token)}catch(e){note+='Thumbnail failed: '+e.message+' · Set it manually in YouTube Studio. '}
+ }
+ say(note+'Received by YouTube · '+j.status.privacyStatus+' · Processing may continue. ')
+ const link=document.createElement('a')
+ link.href='https://youtu.be/'+encodeURIComponent(j.id)
+ link.textContent='View video'
+ link.target='_blank'
+ el('message').append(link)
+ }catch(e){say(e.message+' Check YouTube Studio before retrying.')}finally{lock(false)}
+}
+</script></html>
