@@ -248,7 +248,7 @@ async def lifespan(app):
 app=FastAPI(lifespan=lifespan,docs_url=None,redoc_url=None)
 from publishing import install
 publish_loop=install(app,db,root,event)
-app.add_middleware(TrustedHostMiddleware,allowed_hosts=['localhost','127.0.0.1'])
+app.add_middleware(TrustedHostMiddleware,allowed_hosts=['localhost', '127.0.0.1', os.getenv('RENDER_EXTERNAL_HOSTNAME', 'localhost')])
 @app.middleware('http')
 async def protect(req:Request,call):
  if req.method!='GET' and req.headers.get('origin')!='http://'+req.headers['host']:return Response(status_code=403)
